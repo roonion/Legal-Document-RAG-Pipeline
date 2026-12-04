@@ -31,7 +31,6 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         pass
     setup_rag_metrics()
     try:
-        import asyncio
         from app.services.embedding import EmbeddingService
         svc = EmbeddingService()
         await svc.embed_query("warmup")
