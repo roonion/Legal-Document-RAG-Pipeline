@@ -34,7 +34,7 @@ class DocumentProcessorService:
 
     def __init__(self) -> None:
         self._splitter = RecursiveCharacterTextSplitter(
-            chunk_size=2000,
+            chunk_size=1000,
             chunk_overlap=400,
             separators=_LEGAL_SEPARATORS,
             is_separator_regex=True,
