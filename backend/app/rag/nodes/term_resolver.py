@@ -30,9 +30,7 @@ from app.rag.state import RAGState
 from app.services.retrieval import RetrievalService
 from app.services.term_detector import (
     build_definition_queries,
-    extract_defined_terms,
     find_unresolved_terms,
-    needs_multi_hop,
     should_allow_cross_doc_fallback,
 )
 
@@ -74,6 +72,7 @@ _INDEX_LINE_RE = re.compile(
 
 async def _fetch_neighbor(doc_id: str, chunk_index: int) -> dict[str, Any] | None:
     from qdrant_client import models as qm
+
     from app.config import get_settings
     from app.core.qdrant import get_qdrant_client
 
@@ -245,13 +244,13 @@ async def _resolve_defined_terms(
             for h in candidates.values()
         ]
         scored.sort(key=lambda x: x[0], reverse=True)
-        for ds, h in scored[:2]:
+        for _ds, h in scored[:2]:
             hid = h.get("id", "")
             if hid not in seen_ids:
                 all_candidates.append(h)
                 seen_ids.add(hid)
         nbr_tasks = []
-        for ds, h in scored[:2]:
+        for _ds, h in scored[:2]:
             doc_id = h.get("document_id")
             ci = h.get("chunk_index")
             if doc_id and ci is not None:
