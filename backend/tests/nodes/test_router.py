@@ -4,7 +4,17 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
+from app.config import get_settings
 from app.rag.nodes.router import router_node
+
+
+@pytest.fixture(autouse=True)
+def _use_non_groq_provider(monkeypatch: pytest.MonkeyPatch):
+    """Use a non-Groq provider so the node takes the LLM path (not the low-quota shortcut)."""
+    monkeypatch.setenv("LLM_PROVIDER", "anthropic")
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
 
 
 @pytest.mark.asyncio
