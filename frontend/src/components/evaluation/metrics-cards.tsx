@@ -1,5 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { Target, Eye, Crosshair, Search, ShieldCheck, Quote, DollarSign, Timer } from "lucide-react";
+import { Target, Eye, Crosshair, Search, ShieldCheck, Quote } from "lucide-react";
 import type { EvalRun } from "@/types/evaluation";
 
 function ScoreRing({ value, label, invert }: { value: number | null | undefined; label?: string; invert?: boolean }) {
