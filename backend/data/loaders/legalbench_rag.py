@@ -6,6 +6,15 @@ the expected answer for each legal query.
 
 from __future__ import annotations
 
+RAG_TASKS = [
+    "rule_qa",
+    "definition_extraction",
+    "citation_prediction_classification",
+    "contract_qa",
+    "statutory_reasoning",
+    "issue_spotting",
+]
+
 _MINI_PAIRS: list[dict] = [
     {
         "query": "What is the merger consideration per share?",
