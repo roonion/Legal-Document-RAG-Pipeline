@@ -140,13 +140,12 @@ async def serve_pdf(
     minio = get_minio_client()
     try:
         response = minio.get_object(settings.minio_bucket, row.minio_key)
-    except Exception:
-        raise HTTPException(status_code=404, detail="PDF not found in storage")
+    except Exception as err:
+        raise HTTPException(status_code=404, detail="PDF not found in storage") from err
 
     def iterfile():
         try:
-            for chunk in response.stream(8192):
-                yield chunk
+            yield from response.stream(8192)
         finally:
             response.close()
             response.release_conn()
