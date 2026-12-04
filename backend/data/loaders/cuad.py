@@ -197,3 +197,52 @@ def extract_qa_pairs(max_pairs: int = 50) -> list[dict]:
     Each pair has: question, ground_truth, is_impossible, category.
     """
     return _QA_PAIRS[:max_pairs]
+
+
+_CLAUSE_KEYWORDS = {
+    "governing law": "governing_law",
+    "anti-assignment": "anti_assignment",
+    "change of control": "change_of_control",
+    "termination": "termination",
+    "non-compete": "non_compete",
+    "exclusivity": "exclusivity",
+    "indemnification": "indemnification",
+    "limitation of liability": "limitation_liability",
+    "ip ownership": "ip_ownership",
+    "intellectual property": "ip_ownership",
+    "warranty": "warranty",
+    "insurance": "insurance",
+    "audit": "audit_rights",
+    "confidentiality": "confidentiality",
+    "non-disclosure": "confidentiality",
+    "liquidated damages": "liquidated_damages",
+    "renewal": "renewal",
+    "price restriction": "price_restriction",
+    "minimum commitment": "minimum_commitment",
+    "revenue sharing": "revenue_sharing",
+    "arbitration": "arbitration",
+    "notice period": "notice_period",
+    "non-solicitation": "non_solicitation",
+    "covenant not to sue": "covenant_not_sue",
+    "third party": "third_party",
+    "assignment": "assignment",
+    "cap on liability": "cap_liability",
+    "irrevocable": "irrevocable",
+    "joint ip": "joint_ip",
+    "license grant": "license_grant",
+    "most favored nation": "mfn",
+    "post-termination": "post_termination",
+    "rofr": "right_first_refusal",
+    "right of first refusal": "right_first_refusal",
+    "uncapped liability": "uncapped_liability",
+    "volume restriction": "volume_restriction",
+    "warranty duration": "warranty_duration",
+}
+
+
+def _infer_clause_type(question: str) -> str:
+    q_lower = question.lower()
+    for kw, ctype in _CLAUSE_KEYWORDS.items():
+        if kw in q_lower:
+            return ctype
+    return "general_clause"
