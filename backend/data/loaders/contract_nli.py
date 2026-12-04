@@ -6,6 +6,8 @@ Each pair has: premise (NDA excerpt), hypothesis, and label
 
 from __future__ import annotations
 
+LABEL_MAP = {0: "NotMentioned", 1: "Entailment", 2: "Contradiction"}
+
 _NLI_PAIRS: list[dict] = [
     {
         "premise": (
