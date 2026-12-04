@@ -30,7 +30,10 @@ async def test_onnx_rerank_path(
     mock_tokenizer: MagicMock,
     mock_load: MagicMock,
 ) -> None:
-    mock_tokenizer.return_value = {"input_ids": np.zeros((3, 10)), "attention_mask": np.ones((3, 10))}
+    mock_tokenizer.return_value = {
+        "input_ids": np.zeros((3, 10)),
+        "attention_mask": np.ones((3, 10)),
+    }
     output = MagicMock()
     output.logits = np.array([[0.1], [0.8], [0.4]])
     mock_reranker.return_value = output
