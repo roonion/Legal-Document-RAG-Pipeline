@@ -15,9 +15,12 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_db
-from app.config import get_settings
 from app.models.evaluation import EvaluationResult
-from app.schemas.evaluation import BenchmarkType, DatasetSource, EvaluationResultOut, EvaluationRunRequest
+from app.schemas.evaluation import (
+    BenchmarkType,
+    EvaluationResultOut,
+    EvaluationRunRequest,
+)
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/evaluation", tags=["evaluation"])
@@ -53,8 +56,9 @@ def _token_f1(prediction: str, ground_truth: str) -> float:
 
 async def _llm_judge(prompt: str) -> dict:
     """Send a judging prompt to the LLM and parse JSON from response."""
-    from app.services.llm import get_chat_llm
     from langchain_core.messages import HumanMessage
+
+    from app.services.llm import get_chat_llm
 
     llm = get_chat_llm(temperature=0.0, max_tokens=512)
     resp = await llm.ainvoke([HumanMessage(content=prompt)])
@@ -82,7 +86,10 @@ async def _judge_hallucination(answer: str, context_chunks: list[str]) -> dict:
     try:
         parsed = await _llm_judge(prompt)
         groundedness = max(0.0, min(1.0, float(parsed.get("groundedness", 0.0))))
-        return {"groundedness": groundedness, "unsupported_claims": parsed.get("unsupported_claims", [])}
+        return {
+            "groundedness": groundedness,
+            "unsupported_claims": parsed.get("unsupported_claims", []),
+        }
     except Exception as exc:
         logger.warning("Hallucination judge failed: %s", exc)
     return {"groundedness": 0.5, "unsupported_claims": []}
@@ -277,7 +284,7 @@ async def _score_single_item(
         ctx_blocks = state.get("reranked") or state.get("retrieved") or []
         ctx = [str(c.get("text", ""))[:4000] for c in ctx_blocks[:8]]
         source_count = len(ctx_blocks)
-    except asyncio.TimeoutError:
+    except TimeoutError:
         logger.warning("%s eval %s timed out", dataset_label, item_id)
         state = {}
     except Exception as exc:
@@ -460,10 +467,9 @@ async def _run_cuad_eval(
     run_name: str, pipeline_version: str | None, max_pairs: int
 ) -> None:
     """CUAD extractive QA evaluation: EM, Token F1, Recall@10."""
-    from data.loaders.cuad import extract_qa_pairs
-
     from app.core.database import AsyncSessionLocal
     from app.rag.graph import compile_rag_graph
+    from data.loaders.cuad import extract_qa_pairs
 
     pairs = extract_qa_pairs(max_pairs=max_pairs * 2)
     answerable = [p for p in pairs if not p["is_impossible"]][:max_pairs]
@@ -487,7 +493,7 @@ async def _run_cuad_eval(
             ctx = state.get("reranked") or state.get("retrieved") or []
             ctx_text = " ".join(c.get("text", "") for c in ctx[:10])
             logger.info("CUAD eval [%d/%d] completed", i + 1, len(answerable))
-        except asyncio.TimeoutError:
+        except TimeoutError:
             logger.warning("CUAD eval q%d timed out after 600s", i + 1)
             answer, ctx_text = "", ""
         except Exception as exc:
@@ -521,10 +527,9 @@ async def _run_legalbench_eval(
     """LegalBench-RAG retrieval benchmark: Recall@10, MRR, nDCG."""
     import math
 
-    from data.loaders.legalbench_rag import load_full, load_mini
-
     from app.core.database import AsyncSessionLocal
     from app.services.retrieval import RetrievalService
+    from data.loaders.legalbench_rag import load_full, load_mini
 
     pairs = load_mini() if mini else load_full()
     pairs = pairs[:max_pairs]
@@ -574,10 +579,9 @@ async def _run_contractnli_eval(
     run_name: str, pipeline_version: str | None, max_pairs: int
 ) -> None:
     """ContractNLI entailment classification evaluation."""
-    from data.loaders.contract_nli import extract_nli_pairs
-
     from app.core.database import AsyncSessionLocal
     from app.rag.graph import compile_rag_graph
+    from data.loaders.contract_nli import extract_nli_pairs
 
     NLI_ALIASES = {
         "entailment": "Entailment", "entail": "Entailment", "yes": "Entailment",
@@ -610,7 +614,7 @@ async def _run_contractnli_eval(
             )
             answer = str(state.get("answer") or "").lower()
             logger.info("ContractNLI eval [%d/%d] completed", i + 1, len(pairs))
-        except asyncio.TimeoutError:
+        except TimeoutError:
             logger.warning("ContractNLI eval q%d timed out after 600s", i + 1)
             answer = ""
         except Exception as exc:
