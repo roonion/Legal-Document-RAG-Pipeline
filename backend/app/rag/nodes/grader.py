@@ -8,7 +8,6 @@ from typing import Any
 from langchain_core.messages import HumanMessage
 
 from app.rag.nodes._parsing import is_low_quota_provider, parse_json_obj
-from app.rag.prompts import CRAG_GRADER_SYSTEM
 from app.rag.state import RAGState
 from app.services.llm import get_chat_llm
 
